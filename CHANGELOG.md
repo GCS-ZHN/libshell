@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-10
+
 ### Added
 - **`LIBSHELL_UPDATE_DETECT`**: New environment variable to control the load-time
   update check. Set to `0` to skip the network request and update notification;
@@ -91,7 +93,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Comprehensive README with installation and usage instructions
 - AGENTS.md guidelines for AI coding agents
 
-[Unreleased]: https://github.com/GCS-ZHN/libshell/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/GCS-ZHN/libshell/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/GCS-ZHN/libshell/releases/tag/v1.3.0
 [1.2.1]: https://github.com/GCS-ZHN/libshell/releases/tag/v1.2.1
 [1.2.0]: https://github.com/GCS-ZHN/libshell/releases/tag/v1.2.0
 [1.1.1]: https://github.com/GCS-ZHN/libshell/releases/tag/v1.1.1
