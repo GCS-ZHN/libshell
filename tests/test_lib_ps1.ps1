@@ -143,6 +143,50 @@ if ($script:LIBSHELL_DEFAULT_OK -eq 0 -and
 }
 
 # =============================================================================
+# Test: LIBSHELL_UPDATE_DETECT
+# =============================================================================
+
+$script:DetectProbeDir = Join-Path ([System.IO.Path]::GetTempPath()) "libshell-detect-probe-$PID"
+New-Item -ItemType Directory -Path $script:DetectProbeDir -Force | Out-Null
+
+function Invoke-UpdateDetectProbe {
+    param($DetectValue)
+
+    $probeFile = Join-Path $script:DetectProbeDir "probe.txt"
+    $probeScript = Join-Path $script:DetectProbeDir "probe.ps1"
+    $libPath = Join-Path $script:ProjectDir "lib.ps1"
+    Remove-Item $probeFile -ErrorAction SilentlyContinue
+
+    if ($null -eq $DetectValue) {
+        $detectLine = '$env:LIBSHELL_UPDATE_DETECT = $null'
+    } else {
+        $detectLine = "`$env:LIBSHELL_UPDATE_DETECT = '$DetectValue'"
+    }
+
+    @"
+`$env:LIBSHELL_QUIET = '1'
+`$env:LIBSHELL_PS_LOADED = `$null
+`$env:LIBSHELL_UPDATE_CHECKED = `$null
+`$env:LIBSHELL_AUTO_UPDATE = `$null
+$detectLine
+`$env:LIBSHELL_UPDATE_PROBE = '$probeFile'
+function global:Invoke-RestMethod { New-Item -ItemType File -Path `$env:LIBSHELL_UPDATE_PROBE -Force | Out-Null; throw 'probe' }
+. '$libPath'
+"@ | Set-Content -Path $probeScript -Encoding UTF8
+
+    & pwsh -NoProfile -NonInteractive -File $probeScript | Out-Null
+    return (Test-Path $probeFile)
+}
+
+Test-Start "LIBSHELL_UPDATE_DETECT=0 skips update detection on load"
+Assert-False (Invoke-UpdateDetectProbe -DetectValue "0") "Update check was still attempted with LIBSHELL_UPDATE_DETECT=0"
+
+Test-Start "Update detection runs by default when LIBSHELL_UPDATE_DETECT is unset"
+Assert-True (Invoke-UpdateDetectProbe -DetectValue $null) "Update check did not run with LIBSHELL_UPDATE_DETECT unset"
+
+Remove-Item $script:DetectProbeDir -Recurse -Force -ErrorAction SilentlyContinue
+
+# =============================================================================
 # Test: Logging Functions
 # =============================================================================
 

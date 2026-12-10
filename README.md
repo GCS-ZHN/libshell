@@ -70,7 +70,18 @@ export LIBSHELL_AUTO_UPDATE=1
 
 # Or just get notified about available updates (default behavior)
 # No configuration needed - you'll see a message if updates are available
+
+# Disable update detection entirely (no network request on load)
+export LIBSHELL_UPDATE_DETECT=0
+
+# Re-enable update detection explicitly
+export LIBSHELL_UPDATE_DETECT=1
 ```
+
+`LIBSHELL_UPDATE_DETECT` only controls whether the check runs; `LIBSHELL_AUTO_UPDATE`
+controls whether a detected update is downloaded automatically. Leaving
+`LIBSHELL_UPDATE_DETECT` unset preserves the previous default (detection enabled).
+Manual updates with `update_libshell` / `Update-Libshell` still work when detection is disabled.
 
 To manually update:
 ```bash

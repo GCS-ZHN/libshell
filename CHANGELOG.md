@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **`LIBSHELL_UPDATE_DETECT`**: New environment variable to control the load-time
+  update check. Set to `0` to skip the network request and update notification;
+  `1` (or unset) keeps the existing detection behavior. Manual updates via
+  `update_libshell` / `Update-Libshell` are unaffected.
+
 ## [1.2.1] - 2026-05-23
 
 ### Changed

@@ -638,17 +638,21 @@ update_libshell() {
 # Auto-update check on load (if enabled)
 if [ "${LIBSHELL_UPDATE_CHECKED:-0}" != "1" ]; then
     export LIBSHELL_UPDATE_CHECKED=1
-    
-    if [ "$LIBSHELL_AUTO_UPDATE" = "1" ]; then
-        # Auto-update enabled: check and update silently
-        if __libshell_check_update && [ "$__LIBSHELL_UPDATE_AVAILABLE" = "1" ]; then
-            update_libshell
-        fi
-    else
-        # Auto-update disabled: just notify if updates available
-        if __libshell_check_update && [ "$__LIBSHELL_UPDATE_AVAILABLE" = "1" ]; then
-            if [ "$LIBSHELL_QUIET" != "1" ]; then
-                echo -e "\033[33m[libshell] Updates available: v${LIBSHELL_VERSION} -> ${__LIBSHELL_LATEST_VERSION}. Run 'update_libshell' to update.\033[0m"
+
+    # LIBSHELL_UPDATE_DETECT=0 disables the update check entirely (no network
+    # request). Anything else, including unset, keeps the default behavior.
+    if [ "${LIBSHELL_UPDATE_DETECT:-1}" != "0" ]; then
+        if [ "$LIBSHELL_AUTO_UPDATE" = "1" ]; then
+            # Auto-update enabled: check and update silently
+            if __libshell_check_update && [ "$__LIBSHELL_UPDATE_AVAILABLE" = "1" ]; then
+                update_libshell
+            fi
+        else
+            # Auto-update disabled: just notify if updates available
+            if __libshell_check_update && [ "$__LIBSHELL_UPDATE_AVAILABLE" = "1" ]; then
+                if [ "$LIBSHELL_QUIET" != "1" ]; then
+                    echo -e "\033[33m[libshell] Updates available: v${LIBSHELL_VERSION} -> ${__LIBSHELL_LATEST_VERSION}. Run 'update_libshell' to update.\033[0m"
+                fi
             fi
         fi
     fi

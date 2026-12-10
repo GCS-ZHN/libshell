@@ -209,6 +209,59 @@ prepend_path MY_PATH "/new"
 assert_equals "/new:/a:/b:/c" "$MY_PATH"
 
 # =============================================================================
+# Test: LIBSHELL_UPDATE_DETECT
+# =============================================================================
+
+test_start "LIBSHELL_UPDATE_DETECT=0 skips update detection on load"
+probe_dir=$(mktemp -d)
+probe_marker="$probe_dir/detected"
+cat > "$probe_dir/curl" <<'PROBE'
+#!/bin/sh
+echo called > "$LIBSHELL_UPDATE_PROBE"
+exit 1
+PROBE
+chmod +x "$probe_dir/curl"
+result=$(PATH="$probe_dir:$PATH" \
+    LIBSHELL_UPDATE_PROBE="$probe_marker" \
+    LIBSHELL_UPDATE_DETECT=0 \
+    LIBSHELL_QUIET=1 \
+    zsh -c '
+        unset LIBSHELL_COMMON_LOADED LIBSHELL_UPDATE_CHECKED LIBSHELL_ZSH_LOADED
+        source "$1" >/dev/null 2>&1
+        if [ -f "$LIBSHELL_UPDATE_PROBE" ]; then echo detected; else echo skipped; fi
+    ' _ "$PROJECT_DIR/lib.zsh" 2>/dev/null)
+rm -rf "$probe_dir"
+if [ "$result" = "skipped" ]; then
+    test_pass
+else
+    test_fail "Update check was still attempted with LIBSHELL_UPDATE_DETECT=0"
+fi
+
+test_start "Update detection runs by default when LIBSHELL_UPDATE_DETECT is unset"
+probe_dir=$(mktemp -d)
+probe_marker="$probe_dir/detected"
+cat > "$probe_dir/curl" <<'PROBE'
+#!/bin/sh
+echo called > "$LIBSHELL_UPDATE_PROBE"
+exit 1
+PROBE
+chmod +x "$probe_dir/curl"
+result=$(PATH="$probe_dir:$PATH" \
+    LIBSHELL_UPDATE_PROBE="$probe_marker" \
+    LIBSHELL_QUIET=1 \
+    zsh -c '
+        unset LIBSHELL_UPDATE_DETECT LIBSHELL_COMMON_LOADED LIBSHELL_UPDATE_CHECKED LIBSHELL_ZSH_LOADED
+        source "$1" >/dev/null 2>&1
+        if [ -f "$LIBSHELL_UPDATE_PROBE" ]; then echo detected; else echo skipped; fi
+    ' _ "$PROJECT_DIR/lib.zsh" 2>/dev/null)
+rm -rf "$probe_dir"
+if [ "$result" = "detected" ]; then
+    test_pass
+else
+    test_fail "Update check did not run with LIBSHELL_UPDATE_DETECT unset"
+fi
+
+# =============================================================================
 # Print Summary
 # =============================================================================
 
