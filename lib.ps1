@@ -9,7 +9,7 @@ if ($env:LIBSHELL_PS_LOADED -eq "1") {
 # =============================================================================
 # Constants / Error Codes
 # =============================================================================
-$script:LIBSHELL_VERSION = "1.2.1"
+$script:LIBSHELL_VERSION = "1.3.0"
 $script:LIBSHELL_DEFAULT_OK = 0
 $script:LIBSHELL_DEFAULT_ERR = 1
 $script:LIBSHELL_ARG_ERR = 2
@@ -723,18 +723,22 @@ if ($env:LIBSHELL_QUIET -ne "1") {
 # Auto-update check on load (if enabled)
 if ($env:LIBSHELL_UPDATE_CHECKED -ne "1") {
     $env:LIBSHELL_UPDATE_CHECKED = "1"
-    
-    if ($env:LIBSHELL_AUTO_UPDATE -eq "1") {
-        # Auto-update enabled: check and update
-        if (_CheckLibshellUpdate) {
-            Update-Libshell | Out-Null
+
+    # LIBSHELL_UPDATE_DETECT=0 disables the update check entirely (no network
+    # request). Anything else, including unset, keeps the default behavior.
+    if ($env:LIBSHELL_UPDATE_DETECT -ne "0") {
+        if ($env:LIBSHELL_AUTO_UPDATE -eq "1") {
+            # Auto-update enabled: check and update
+            if (_CheckLibshellUpdate) {
+                Update-Libshell | Out-Null
+            }
         }
-    }
-    else {
-        # Auto-update disabled: just notify if updates available
-        if (_CheckLibshellUpdate) {
-            if ($env:LIBSHELL_QUIET -ne "1") {
-                Write-Host "[libshell] Updates available: v$script:LIBSHELL_VERSION -> $script:LIBSHELL_LATEST_VERSION. Run 'Update-Libshell' or 'update_libshell' to update." -ForegroundColor Yellow
+        else {
+            # Auto-update disabled: just notify if updates available
+            if (_CheckLibshellUpdate) {
+                if ($env:LIBSHELL_QUIET -ne "1") {
+                    Write-Host "[libshell] Updates available: v$script:LIBSHELL_VERSION -> $script:LIBSHELL_LATEST_VERSION. Run 'Update-Libshell' or 'update_libshell' to update." -ForegroundColor Yellow
+                }
             }
         }
     }

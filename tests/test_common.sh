@@ -226,6 +226,60 @@ else
 fi
 
 # =============================================================================
+# Test: LIBSHELL_UPDATE_DETECT
+# =============================================================================
+
+# Load common.sh in a child shell with a fake curl that records any call.
+# Usage: __run_detect_probe <detect-value|unset>
+__run_detect_probe() {
+    local detect_value="$1"
+    local probe_dir probe_marker result
+    probe_dir=$(mktemp -d)
+    probe_marker="$probe_dir/detected"
+
+    cat > "$probe_dir/curl" <<'PROBE'
+#!/bin/sh
+echo called > "$LIBSHELL_UPDATE_PROBE"
+exit 1
+PROBE
+    chmod +x "$probe_dir/curl"
+
+    local detect_setup=""
+    if [ "$detect_value" = "unset" ]; then
+        detect_setup="unset LIBSHELL_UPDATE_DETECT"
+    else
+        detect_setup="LIBSHELL_UPDATE_DETECT=$detect_value"
+    fi
+
+    result=$(PATH="$probe_dir:$PATH" \
+        LIBSHELL_UPDATE_PROBE="$probe_marker" \
+        LIBSHELL_DETECT_SETUP="$detect_setup" \
+        LIBSHELL_QUIET=1 \
+        bash -c '
+            eval "$LIBSHELL_DETECT_SETUP"
+            unset LIBSHELL_COMMON_LOADED LIBSHELL_UPDATE_CHECKED
+            source "$1" >/dev/null 2>&1
+            if [ -f "$LIBSHELL_UPDATE_PROBE" ]; then echo detected; else echo skipped; fi
+        ' _ "$PROJECT_DIR/common.sh" 2>/dev/null)
+    rm -rf "$probe_dir"
+    echo "$result"
+}
+
+test_start "LIBSHELL_UPDATE_DETECT=0 skips update detection on load"
+if [ "$(__run_detect_probe 0)" = "skipped" ]; then
+    test_pass
+else
+    test_fail "Update check was still attempted with LIBSHELL_UPDATE_DETECT=0"
+fi
+
+test_start "Update detection runs by default when LIBSHELL_UPDATE_DETECT is unset"
+if [ "$(__run_detect_probe unset)" = "detected" ]; then
+    test_pass
+else
+    test_fail "Update check did not run with LIBSHELL_UPDATE_DETECT unset"
+fi
+
+# =============================================================================
 # Print Summary
 # =============================================================================
 
