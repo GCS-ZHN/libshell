@@ -1,5 +1,7 @@
 # libshell
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 A cross-platform shell utility library for common operations, supporting **Bash**, **Zsh**, and **PowerShell** on **Linux**, **macOS**, and **Windows**.
 
 ## Installation
@@ -487,4 +489,4 @@ TEST_VERBOSE=1 ./tests/run_tests.sh
 
 ## License
 
-MIT License
+This project is licensed under the [MITNC-1.0](https://github.com/the-shop/mitnc/blob/main/LICENSE) (MIT + NO CLAUDE License). See [LICENSE](LICENSE) for the full text.
